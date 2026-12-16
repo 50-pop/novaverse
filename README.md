@@ -1,6 +1,10 @@
 # novaverse
 my game 
 
+## App idea checker
+
+Open `idea-checker.html` in a browser (or visit `/idea-checker.html` while the local server is running) to evaluate an app idea using a transparent, local-only checklist. Answers are saved in that browser; no account or external API is required. The checker is also linked from the NOVAVERSE start menu.
+
 ## Run locally
 
 1. Install Python 3 if it is not already installed.

@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <title>Idea Check — Is your app worth building?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d16;
+      --panel: #101927;
+      --panel-soft: #131f2e;
+      --line: #27374a;
+      --text: #edf5ff;
+      --muted: #9aacc1;
+      --cyan: #62e5ef;
+      --blue: #8caaff;
+      --green: #83e1b0;
+      --amber: #ffcd78;
+      --red: #ff8e9b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 82% 0%, rgba(32, 113, 141, .2), transparent 34rem),
+        radial-gradient(ellipse at 8% 28%, rgba(75, 84, 166, .13), transparent 32rem),
+        var(--bg);
+    }
+
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 14px; font-weight: 800; letter-spacing: .08em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(98, 229, 239, .45);
+      border-radius: 11px;
+      color: var(--cyan);
+      background: rgba(98, 229, 239, .09);
+      box-shadow: 0 0 24px rgba(98, 229, 239, .12);
+    }
+    .back-link { color: var(--muted); font-size: 13px; text-decoration: none; transition: color .18s; }
+    .back-link:hover, .back-link:focus-visible { color: var(--cyan); }
+
+    .hero { max-width: 750px; padding: 50px 0 38px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { width: 18px; height: 1px; content: ""; background: currentColor; }
+    h1 { margin: 16px 0 14px; font-size: clamp(38px, 7vw, 66px); line-height: 1.02; letter-spacing: -.055em; }
+    h1 span { color: var(--cyan); }
+    .hero p { max-width: 600px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .note { display: flex; align-items: flex-start; gap: 10px; margin-top: 21px; color: #b6c8dc; font-size: 12px; line-height: 1.55; }
+    .note span { color: var(--cyan); }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 20px; align-items: start; padding-bottom: 70px; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(155deg, rgba(20, 32, 47, .96), rgba(13, 21, 33, .96)); box-shadow: 0 20px 60px rgba(0, 0, 0, .2); }
+    .form-card { padding: clamp(20px, 4vw, 32px); }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 27px; }
+    .card-heading h2, .result-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .card-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .step-tag { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #35485d; border-radius: 20px; color: #c1d0e0; font-size: 10px; font-weight: 700; }
+
+    .field { margin-top: 23px; }
+    .field:first-of-type { margin-top: 0; }
+    label, .group-label { display: block; margin-bottom: 8px; color: #dce8f5; font-size: 12px; font-weight: 700; }
+    .hint { margin: -3px 0 9px; color: #8296ad; font-size: 11px; line-height: 1.5; }
+    input, select {
+      width: 100%;
+      min-height: 45px;
+      padding: 11px 13px;
+      border: 1px solid #34465b;
+      border-radius: 9px;
+      outline: none;
+      color: var(--text);
+      background: #0a121d;
+      transition: border-color .16s, box-shadow .16s;
+    }
+    input::placeholder { color: #64788e; }
+    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(98, 229, 239, .12); }
+    .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 29px; }
+    .primary, .secondary {
+      min-height: 44px;
+      padding: 11px 16px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform .16s, background .16s, border-color .16s;
+    }
+    .primary { color: #071317; background: linear-gradient(100deg, #72e7e9, #9af0d2); box-shadow: 0 7px 22px rgba(98, 229, 239, .14); }
+    .primary:hover { transform: translateY(-1px); }
+    .secondary { color: #c1d0e0; border-color: #35485d; background: transparent; }
+    .secondary:hover { border-color: #607890; background: rgba(255, 255, 255, .04); }
+    .privacy { color: #8193a8; font-size: 10px; }
+
+    .result-card { position: sticky; top: 20px; min-height: 380px; padding: clamp(20px, 4vw, 28px); }
+    .empty-state { display: grid; min-height: 320px; place-content: center; text-align: center; }
+    .empty-icon { display: grid; width: 54px; height: 54px; margin: 0 auto 17px; place-items: center; border: 1px solid #34485e; border-radius: 17px; color: var(--cyan); background: rgba(98, 229, 239, .07); font-size: 23px; }
+    .empty-state h2 { margin: 0 0 8px; font-size: 17px; }
+    .empty-state p { max-width: 260px; margin: 0 auto; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .result-content[hidden], .empty-state[hidden] { display: none; }
+    .result-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .result-heading p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .verdict { display: inline-block; margin-top: 20px; padding: 6px 10px; border: 1px solid currentColor; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .verdict.green { color: var(--green); background: rgba(131, 225, 176, .08); }
+    .verdict.amber { color: var(--amber); background: rgba(255, 205, 120, .08); }
+    .verdict.red { color: var(--red); background: rgba(255, 142, 155, .08); }
+    .score-row { display: flex; align-items: end; gap: 7px; margin: 10px 0 15px; }
+    .score { font-size: 55px; line-height: .95; letter-spacing: -.07em; font-weight: 800; }
+    .score-out-of { padding-bottom: 5px; color: #8193a8; font-size: 12px; }
+    .meter { height: 7px; overflow: hidden; border-radius: 10px; background: #243345; }
+    .meter i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #62cde6, #83e1b0); transition: width .45s ease; }
+    .summary { margin: 17px 0 22px; color: #c5d3e2; font-size: 12px; line-height: 1.65; }
+    .section-label { margin: 21px 0 11px; color: #8296ad; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .signals { display: grid; gap: 10px; }
+    .signal { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; color: #c8d6e5; font-size: 11px; }
+    .signal strong { color: #edf5ff; font-size: 10px; }
+    .signal .meter { grid-column: 1 / -1; height: 4px; }
+    .signal .meter i { background: linear-gradient(90deg, #4bbbd6, #9cbdff); }
+    .next-steps { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; counter-reset: steps; }
+    .next-steps li { position: relative; padding-left: 25px; color: #b9c9d9; font-size: 11px; line-height: 1.55; counter-increment: steps; }
+    .next-steps li::before { position: absolute; left: 0; top: 0; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; color: var(--cyan); background: rgba(98, 229, 239, .1); content: counter(steps); font-size: 9px; font-weight: 800; }
+    .result-actions { display: flex; gap: 9px; margin-top: 22px; }
+    .result-actions button { min-height: 36px; padding: 8px 11px; font-size: 10px; }
+    .result-footnote { margin: 14px 0 0; color: #788ba1; font-size: 10px; line-height: 1.55; }
+    .toast { min-height: 16px; margin-top: 8px; color: var(--green); font-size: 10px; }
+    footer { padding: 0 0 30px; color: #71839a; font-size: 10px; text-align: center; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .hero { padding: 32px 0 27px; }
+      .layout { grid-template-columns: 1fr; }
+      .result-card { position: static; min-height: 0; }
+      .empty-state { min-height: 220px; }
+    }
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      .topbar { padding: 18px 0; }
+      .select-grid { grid-template-columns: 1fr; gap: 0; }
+      .hero p { font-size: 14px; }
+      .privacy { flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./idea-checker.html" aria-label="Idea Check home"><span class="brand-mark" aria-hidden="true">✳</span> IDEA CHECK</a>
+      <a class="back-link" href="./index.html">← Back to NOVAVERSE</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow">A clearer first step</div>
+        <h1 id="page-title">Is your app idea<br><span>worth building?</span></h1>
+        <p>Get a quick, honest read on the problem, your audience, and the evidence you have so far. Then leave with a practical next step—not a promise of success.</p>
+        <div class="note"><span aria-hidden="true">✦</span><div>This is a self-check, not a prediction. Your score reflects the signals you enter; real conversations with potential users are the best test.</div></div>
+      </section>
+
+      <div class="layout">
+        <form class="card form-card" id="idea-form">
+          <div class="card-heading">
+            <div><h2>Tell us about the idea</h2><p>A few concrete answers make the check more useful.</p></div>
+            <span class="step-tag">ABOUT 1 MIN</span>
+          </div>
+
+          <div class="field">
+            <label for="idea">What would the app do?</label>
+            <p class="hint">Describe the main job it helps someone get done.</p>
+            <input id="idea" name="idea" maxlength="120" placeholder="e.g. Plan low-stress meals from what I already have" required>
+          </div>
+
+          <div class="field">
+            <label for="audience">Who is it specifically for?</label>
+            <p class="hint">A focused first audience is easier to reach and learn from.</p>
+            <input id="audience" name="audience" maxlength="100" placeholder="e.g. Busy parents who cook at home" required>
+          </div>
+
+          <div class="select-grid">
+            <div class="field">
+              <label for="urgency">How much does this problem matter?</label>
+              <select id="urgency" name="urgency">
+                <option value="1">A minor inconvenience</option>
+                <option value="3" selected>It wastes time or causes frustration</option>
+                <option value="5">A serious, costly, or stressful problem</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="frequency">How often does it happen?</label>
+              <select id="frequency" name="frequency">
+                <option value="1">A few times a year</option>
+                <option value="2">About once a month</option>
+                <option value="4" selected>Weekly</option>
+                <option value="5">Daily or almost daily</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="select-grid">
+            <div class="field">
+              <label for="alternatives">How well do current solutions work?</label>
+              <select id="alternatives" name="alternatives">
+                <option value="1">Existing tools solve it well</option>
+                <option value="3" selected>They work, but have clear frustrations</option>
+                <option value="5">People rely on awkward workarounds</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reach">Can you reach this audience?</label>
+              <select id="reach" name="reach">
+                <option value="1">Not sure where to find them</option>
+                <option value="3" selected>I know a few places or communities</option>
+                <option value="5">I can talk to them this week</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="evidence">What evidence do you have so far?</label>
+            <select id="evidence" name="evidence">
+              <option value="0">Only my own hunch</option>
+              <option value="2">A few people have discussed the problem</option>
+              <option value="4">People tried a mock-up or joined a waitlist</option>
+              <option value="5">Someone has paid or committed to a pilot</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Check my idea <span aria-hidden="true">→</span></button>
+            <button class="secondary" type="button" id="try-example">Try an example</button>
+            <span class="privacy">Your answers stay in this browser.</span>
+          </div>
+        </form>
+
+        <section class="card result-card" aria-labelledby="result-title" aria-live="polite">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon" aria-hidden="true">✳</div>
+            <h2 id="result-title">Your idea check is ready</h2>
+            <p>Fill in the details and we’ll show the signals behind your score and a useful next move.</p>
+          </div>
+          <div class="result-content" id="result-content" hidden>
+            <div class="result-heading">
+              <div><h2 id="result-name">Your idea</h2><p id="result-audience"></p></div>
+            </div>
+            <span class="verdict" id="verdict"></span>
+            <div class="score-row"><div class="score" id="score">0</div><div class="score-out-of">/ 100</div></div>
+            <div class="meter" role="progressbar" id="score-meter" aria-label="Idea signal score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="score-fill"></i></div>
+            <p class="summary" id="summary"></p>
+            <div class="section-label">Signals behind the score</div>
+            <p class="result-footnote">Weights: urgency 25%, frequency 20%, alternatives 20%, evidence 25%, reachability 10%.</p>
+            <div class="signals" id="signals"></div>
+            <div class="section-label">Your next best steps</div>
+            <ol class="next-steps" id="next-steps"></ol>
+            <div class="result-actions">
+              <button type="button" class="secondary" id="copy-result">Copy summary</button>
+              <button type="button" class="secondary" id="edit-answers">Edit answers</button>
+            </div>
+            <div class="toast" id="toast" role="status"></div>
+            <p class="result-footnote">A higher score means stronger early signals—not guaranteed demand, revenue, or success.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>Built to help you learn before you build. No sign-up, tracking, or API calls.</footer>
+  </div>
+
+  <script>
+    (() => {
+      const form = document.querySelector('#idea-form');
+      const fields = ['idea', 'audience', 'urgency', 'frequency', 'alternatives', 'reach', 'evidence'];
+      const emptyState = document.querySelector('#empty-state');
+      const resultContent = document.querySelector('#result-content');
+      const resultTitle = document.querySelector('#result-title');
+      const resultName = document.querySelector('#result-name');
+      const resultAudience = document.querySelector('#result-audience');
+      const verdict = document.querySelector('#verdict');
+      const scoreNode = document.querySelector('#score');
+      const scoreMeter = document.querySelector('#score-meter');
+      const scoreFill = document.querySelector('#score-fill');
+      const summary = document.querySelector('#summary');
+      const signals = document.querySelector('#signals');
+      const nextSteps = document.querySelector('#next-steps');
+      const toast = document.querySelector('#toast');
+      const storageKey = 'idea-checker-draft-v1';
+      const criteria = [
+        { key: 'urgency', label: 'Problem urgency', weight: 25 },
+        { key: 'frequency', label: 'How often it happens', weight: 20 },
+        { key: 'alternatives', label: 'Room to improve current options', weight: 20 },
+        { key: 'evidence', label: 'Real-world evidence', weight: 25 },
+        { key: 'reach', label: 'Audience you can reach', weight: 10 }
+      ];
+
+      function currentAnswers() {
+        return Object.fromEntries(fields.map((key) => [key, form.elements[key].value]));
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(currentAnswers()));
+        } catch (error) {
+          toast.textContent = 'Could not save this draft in your browser.';
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!saved || typeof saved !== 'object') return;
+          fields.forEach((key) => {
+            if (typeof saved[key] === 'string' && form.elements[key]) form.elements[key].value = saved[key];
+          });
+          if (saved.idea && saved.audience) renderResult(saved);
+        } catch (error) {
+          try {
+            localStorage.removeItem(storageKey);
+          } catch (storageError) {
+            toast.textContent = 'Browser storage is unavailable; your answers will not be saved.';
+          }
+        }
+      }
+
+      function getSteps(scores) {
+        const weakest = [...criteria].sort((a, b) => scores[a.key] - scores[b.key]);
+        const recommendations = {
+          urgency: 'Ask 3 people in your audience what happens when this problem goes unsolved, and what it costs them.',
+          frequency: 'Find out when this problem last happened. Look for a recurring moment, not just general interest.',
+          alternatives: 'Watch someone use their current workaround. Note what they do, where it breaks, and what they already tried.',
+          evidence: 'Test the smallest version of the idea: a clickable mock-up, a manual service, or a clear pilot offer.',
+          reach: 'Choose one specific community or channel and speak to 5 people who fit your target audience.'
+        };
+        const steps = weakest.slice(0, 2).map((item) => recommendations[item.key]);
+        steps.push('Before building more, write down what result would convince you to continue—and what would make you change direction.');
+        return steps;
+      }
+
+      function renderResult(answers) {
+        const scores = Object.fromEntries(criteria.map(({ key }) => [key, Number(answers[key])]));
+        const total = Math.round(criteria.reduce((sum, item) => sum + (scores[item.key] / 5) * item.weight, 0));
+        let label;
+        let tone;
+        let takeaway;
+        if (total >= 70) {
+          label = 'Promising signals';
+          tone = 'green';
+          takeaway = 'There are encouraging early signals. Keep the scope small and validate the riskiest assumption before investing in a full build.';
+        } else if (total >= 45) {
+          label = 'Validate first';
+          tone = 'amber';
+          takeaway = 'This could be worth exploring, but a few important signals are still uncertain. Learn from potential users before committing to a build.';
+        } else {
+          label = 'Rethink the approach';
+          tone = 'red';
+          takeaway = 'The current signals look weak. That does not make the idea impossible—narrow the audience or problem, then test whether the need is real.';
+        }
+
+        resultTitle.textContent = `Idea check: ${answers.idea.trim()}`;
+        resultName.textContent = answers.idea.trim();
+        resultAudience.textContent = `For ${answers.audience.trim()}`;
+        verdict.textContent = label;
+        verdict.className = `verdict ${tone}`;
+        scoreNode.textContent = total;
+        scoreMeter.setAttribute('aria-valuenow', String(total));
+        scoreFill.style.width = `${total}%`;
+        summary.textContent = takeaway;
+        signals.replaceChildren();
+        criteria.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'signal';
+          const name = document.createElement('span');
+          name.textContent = item.label;
+          const value = document.createElement('strong');
+          value.textContent = `${scores[item.key]}/5 · ${item.weight}%`;
+          const meter = document.createElement('div');
+          meter.className = 'meter';
+          meter.setAttribute('aria-hidden', 'true');
+          const fill = document.createElement('i');
+          fill.style.width = `${(scores[item.key] / 5) * 100}%`;
+          meter.append(fill);
+          row.append(name, value, meter);
+          signals.append(row);
+        });
+        nextSteps.replaceChildren(...getSteps(scores).map((text) => {
+          const item = document.createElement('li');
+          item.textContent = text;
+          return item;
+        }));
+        emptyState.hidden = true;
+        resultContent.hidden = false;
+        saveDraft();
+      }
+
+      form.addEventListener('input', saveDraft);
+      form.addEventListener('change', saveDraft);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        renderResult(currentAnswers());
+        resultContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      document.querySelector('#try-example').addEventListener('click', () => {
+        const example = {
+          idea: 'Plan easy meals from food already at home',
+          audience: 'Busy parents who cook most weeknights',
+          urgency: '3',
+          frequency: '4',
+          alternatives: '3',
+          reach: '5',
+          evidence: '2'
+        };
+        fields.forEach((key) => { form.elements[key].value = example[key]; });
+        renderResult(example);
+      });
+
+      document.querySelector('#copy-result').addEventListener('click', async () => {
+        const text = `${resultName.textContent} — ${verdict.textContent} (${scoreNode.textContent}/100)\n${resultAudience.textContent}\n${summary.textContent}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast.textContent = 'Summary copied to clipboard.';
+        } catch (error) {
+          toast.textContent = 'Clipboard unavailable. Select and copy the result manually.';
+        }
+      });
+
+      document.querySelector('#edit-answers').addEventListener('click', () => {
+        form.elements.idea.focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>
